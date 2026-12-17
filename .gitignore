@@ -1,0 +1,12 @@
+backend/.venv/
+backend/.env
+backend/data/
+__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+
+# local tooling
+.claude/settings.local.json
+*.log
+.DS_Store

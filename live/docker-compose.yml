@@ -1,0 +1,40 @@
+# Live mode: a real LGTM stack plus a real, instrumented service to break.
+#   docker compose -f live/docker-compose.yml up -d --build
+# Grafana: http://localhost:3000   payment-api: http://localhost:8081
+name: ai-sre-live
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: ai-sre-lgtm
+    ports:
+      - "3000:3000" # Grafana
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+      - "3100:3100" # Loki API
+      - "9090:9090" # Prometheus API
+      - "3200:3200" # Tempo API
+    environment:
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+
+  payment-api:
+    build: ./demo-app
+    container_name: demo-payment-api
+    depends_on:
+      - lgtm
+    ports:
+      - "8081:8080"
+    environment:
+      OTEL_SERVICE_NAME: payment-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      LOAD_RPS: "8"
+    volumes:
+      - payment-data:/data
+    restart: unless-stopped
+
+volumes:
+  payment-data:
