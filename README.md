@@ -103,6 +103,17 @@ Grafana is at http://localhost:3000 (anonymous admin, no login) and payment-api 
 
 The endpoints can be changed in `backend/.env`: `LIVE_GRAFANA_URL`, `LIVE_PROMETHEUS_URL`, `LIVE_LOKI_URL`, `LIVE_TEMPO_URL`, `LIVE_APP_URL`.
 
+## Hosting on Render (Simulated mode)
+
+`render.yaml` is a Render Blueprint that creates two free services from this repo:
+
+- **self-healing-sre-api**: the FastAPI backend (Python web service, Live mode switched off with `LIVE_ENABLED=false`).
+- **self-healing-sre**: the React frontend (static site; free and doesn't use instance hours).
+
+In Render: **New → Blueprint**, pick this repository, then fill in `GROQ_API_KEY`, `CORS_ORIGINS` (the frontend's `https://….onrender.com` address) and `VITE_API_URL` (the backend's address).
+
+Free-tier notes: the backend sleeps after 15 minutes without visitors, and the first visit after that takes 1–2 minutes. Learned memories reset when it sleeps. Live mode stays a local, Docker-only feature.
+
 ## How the pieces fit
 
 | Area | Location | Notes |

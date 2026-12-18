@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from "react";
+import { API_BASE } from "../lib/api.js";
 
 const initial = { connected: false, incident: null, lastEncoded: null, memoryVersion: 0, pendingFault: null };
 
@@ -160,7 +161,7 @@ export function useAgentStream() {
   const [state, dispatch] = useReducer(reducer, initial);
 
   useEffect(() => {
-    const es = new EventSource("/api/stream");
+    const es = new EventSource(`${API_BASE}/api/stream`);
     es.onopen = () => dispatch({ type: "_connected", value: true });
     es.onerror = () => dispatch({ type: "_connected", value: false });
     es.onmessage = (msg) => {

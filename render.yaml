@@ -1,0 +1,34 @@
+# Render Blueprint: backend (web service) + frontend (static site), Simulated mode.
+# Render dashboard → New → Blueprint → pick this repo. Render then asks for the 3 values marked sync: false.
+# Public addresses are https://<name>.onrender.com unless that name is taken (then Render adds a suffix).
+services:
+  - type: web
+    name: self-healing-sre-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GROQ_API_KEY
+        sync: false # your Groq key; never commit it
+      - key: GROQ_RCA_MODEL
+        value: openai/gpt-oss-120b
+      - key: LIVE_ENABLED
+        value: "false" # Live mode needs the local Docker stack
+      - key: CORS_ORIGINS
+        sync: false # the frontend's address, e.g. https://self-healing-sre.onrender.com
+
+  - type: web
+    name: self-healing-sre
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # the backend's address, e.g. https://self-healing-sre-api.onrender.com

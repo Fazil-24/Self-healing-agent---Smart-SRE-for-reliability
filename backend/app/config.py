@@ -23,6 +23,8 @@ AUTO_APPROVE_CONFIDENCE = 0.90
 MAX_REMEDIATION_ATTEMPTS = 3
 
 # Live mode: the real LGTM stack from live/docker-compose.yml
+# Set LIVE_ENABLED=false when hosted (e.g. on Render): Live mode needs the local Docker stack.
+LIVE_ENABLED = os.getenv("LIVE_ENABLED", "true").strip().lower() not in ("0", "false", "no")
 LIVE_GRAFANA = os.getenv("LIVE_GRAFANA_URL", "http://localhost:3000").rstrip("/")
 LIVE_PROMETHEUS = os.getenv("LIVE_PROMETHEUS_URL", "http://localhost:9090").rstrip("/")
 LIVE_LOKI = os.getenv("LIVE_LOKI_URL", "http://localhost:3100").rstrip("/")
@@ -32,10 +34,14 @@ LIVE_VERIFY_TIMEOUT = 150  # seconds to wait for real metrics to recover after a
 LIVE_STABILITY_SEC = 35  # how long the service must stay healthy (catches fixes that only help briefly)
 LIVE_WATCH_INTERVAL = 5
 
+# Optional regex for extra origins, e.g. Vercel preview URLs: https://.*\.vercel\.app
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
+
+# Comma-separated. A bare host (what Render's Blueprint passes) is treated as https://host.
 CORS_ORIGINS = [
-    o.strip()
-    for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
-    if o.strip()
+    o if "://" in o else f"https://{o}"
+    for o in (x.strip().rstrip("/") for x in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
+    if o
 ]
 
 

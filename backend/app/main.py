@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AI SRE: Self-Healing Infrastructure Agent", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_origin_regex=config.CORS_ORIGIN_REGEX, allow_methods=["*"], allow_headers=["*"])
 
 
 def _runner() -> runner_mod.IncidentRunner:
@@ -91,7 +91,11 @@ async def _data_source() -> dict:
     out = {
         "mode": source.mode,
         "live_available": available,
-        "live_hint": "" if available else "Start the live stack: docker compose -f live/docker-compose.yml up -d --build",
+        "live_hint": ""
+        if available
+        else "Start the live stack: docker compose -f live/docker-compose.yml up -d --build"
+        if config.LIVE_ENABLED
+        else "Live mode runs on a local machine with Docker. This hosted demo uses Simulated mode.",
     }
     if available:
         if not live.datasources:

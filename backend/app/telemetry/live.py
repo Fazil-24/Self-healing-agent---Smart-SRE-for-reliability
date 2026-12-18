@@ -103,6 +103,8 @@ class LiveStack:
 
     # ---- availability & Grafana setup ------------------------------------------------
     async def available(self) -> bool:
+        if not config.LIVE_ENABLED:
+            return False
         if time.time() - self._avail[0] < 5:
             return self._avail[1]
         ok = False

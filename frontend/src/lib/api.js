@@ -1,5 +1,10 @@
+// Empty in local dev (Vite proxies /api to :8000). In production, the backend's address,
+// e.g. https://ai-sre-backend.onrender.com. A bare host (what Render's Blueprint passes) gets https://.
+const rawBase = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
+export const API_BASE = rawBase && !/^https?:\/\//.test(rawBase) ? `https://${rawBase}` : rawBase;
+
 async function request(method, path, body) {
-  const res = await fetch(path, {
+  const res = await fetch(API_BASE + path, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
